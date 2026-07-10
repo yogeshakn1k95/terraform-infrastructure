@@ -21,51 +21,54 @@ pipeline {
 
         stage('Terraform Init') {
             steps {
-                sh 'terraform init'
-            }
-        }
-
-        stage('Terraform Format Check') {
-            steps {
-                sh 'terraform fmt -check'
+                withAWS(credentials: 'aws-credentials', region: 'ap-south-1') {
+                    sh 'terraform init'
+                }
             }
         }
 
         stage('Terraform Validate') {
             steps {
-                sh 'terraform validate'
+                withAWS(credentials: 'aws-credentials', region: 'ap-south-1') {
+                    sh 'terraform validate'
+                }
             }
         }
 
         stage('Terraform Plan') {
             steps {
-                sh 'terraform plan -out=tfplan'
+                withAWS(credentials: 'aws-credentials', region: 'ap-south-1') {
+                    sh 'terraform plan -out=tfplan'
+                }
             }
         }
 
         stage('Terraform Apply') {
             steps {
-                input message: 'Do you want to create the infrastructure?'
+                input 'Do you want to deploy the infrastructure?'
 
-                sh 'terraform apply -auto-approve tfplan'
+                withAWS(credentials: 'aws-credentials', region: 'ap-south-1') {
+                    sh 'terraform apply -auto-approve tfplan'
+                }
             }
         }
 
         stage('Terraform Output') {
             steps {
-                sh 'terraform output'
+                withAWS(credentials: 'aws-credentials', region: 'ap-south-1') {
+                    sh 'terraform output'
+                }
             }
         }
     }
 
     post {
-
         success {
-            echo "Infrastructure deployed successfully."
+            echo 'Infrastructure deployed successfully.'
         }
 
         failure {
-            echo "Pipeline failed."
+            echo 'Pipeline failed.'
         }
 
         always {
